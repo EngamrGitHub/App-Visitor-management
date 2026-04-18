@@ -1,0 +1,50 @@
+-- basics
+  1. Differance in the compilation Proccess of C# or .net family and c, c++
+
+  2. Differance bwtween object and dynamic var
+
+  3. mutable & immutable
+	- anonymous object ?
+
+  4. problem at string that lead to string builder
+
+  5. ref & out
+
+  6. extension method --> syntax , usage
+
+  7. 3 ways that make methods return multiple values
+
+  8 - difference between struct and class
+
+--- oop 
+
+  1. type of constructors
+  2. access modifiers --> internal , private, public , protected, protected internal, private internal
+
+  3. sealed with class and method
+
+  4. the objective of idisposable ?
+
+  5. virtulaity meaning
+
+  6. interface and abstract class
+
+
+13. encapsulation & inheritance , abstraction, polymerphism
+
+14. Solid
+
+-- EF
+   1. Entity States
+   2. context.users.count & context.users.toList.count();
+   3. Eager loading, lazy loading
+
+
+
+15. TempData, ViewBag, ViewDate
+
+16. difference between post and get
+
+17. action filter and example for it
+
+21. middlerware

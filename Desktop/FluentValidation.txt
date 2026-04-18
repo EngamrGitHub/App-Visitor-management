@@ -1,0 +1,308 @@
+🟢 STEP 1: نفهم السيناريو
+
+🟢 STEP 1: ثبت البكدجات
+📁 في Application:
+Install-Package FluentValidation
+
+-----------------------------------------------------------
+📁 في API:
+Install-Package FluentValidation.AspNetCore
+---------------------------------------------------------
+
+احنا عايزين نعمل API فيه:
+👉 User Register
+
+وفيه شروط:
+
+Name لازم يكون موجود
+Email لازم يكون صح
+Password مش فاضي
+===================================
+🟢 STEP 2: نعمل DTO (الداتا اللي جاية من اليوزر)
+public class UserDTO
+{
+    public string Name { get; set; }
+    public string Email { get; set; }
+    public string Password { get; set; }
+}
+
+💡 ده مجرد "بوكس" شايل الداتا
+===================================
+🟢 STEP 3: نثبت FluentValidation
+
+في Package Manager:
+
+Install-Package FluentValidation.AspNetCore
+===================================
+using FluentValidation;
+
+public class UserValidator : AbstractValidator<UserDTO>
+{
+    public UserValidator()
+    {
+        RuleFor(x => x.Name)
+            .NotEmpty()
+            .WithMessage("Name is required");
+
+        // ✅ Email
+        RuleFor(x => x.Email)
+            .NotEmpty()
+            .WithMessage("Email is required")
+            .EmailAddress()
+            .WithMessage("Email is invalid")
+            .Must(email => email.EndsWith("@gmail.com"))
+            .WithMessage("Email must be Gmail");
+
+        // ✅ Password
+        RuleFor(x => x.Password)
+            .NotEmpty()
+            .WithMessage("Password is required")
+            .MinimumLength(6)
+            .WithMessage("Password must be at least 6 chars");
+
+        // ✅ Phone
+        RuleFor(x => x.Phone)
+            .NotEmpty()
+            .WithMessage("Phone is required")
+
+            .WithMessage("Phone must be 11 digits and start with 010, 011, 012 or 015");
+    }
+}
+//STEP(1)
+//.NotEmpty() لازم ميكونش فاضي الاسم
+
+//.WithMessage("Name is required"); لو الشرط فشل اظهرلي الرسالة دى
+----------------------------------------------------------------
+//Step(2)
+//.EmailAddress()   بيتاكد من شكل ايميل "amr232948@gmail.com"ده إيميل ولا أي كلام؟"
+------------------------------------------------------------------------------------------------------------------------
+//Step(3)
+//.Must(email => email.EndsWith("@gmail.com")) معناها:
+
+" @gmail.comأنا هكتب شرط بإيدي" لازم يحتوى الايميل فى الاخر  
+------------------------------------------------------------------------------------------------------------------------
+//Step(4)
+.MinimumLength(6)  القيمة لازم يكون طولها 6 حروف أو أكتر يعني الباسورد لازم يكون اقل حاجه 6حروف
+--------------------------------------------------------------------------------
+//Step(5)
+Cascade(CascadeMode.Stop)  👉 لو شرط فشل → وقف ومتكملش باقي الشروط
+يعني ميكملش باقي الشروط طلام اول شرط مش متحقق
+---------------------------------------------------------------------------------------------------------------------------
+//Step(6)
+.Matches(@"^(010|011|012|015)\d{8}$")
+ معناها ببساطة:
+👉 "رقم الموبايل لازم يمشي على شكل معين"
+------------------------------------------------------------------------
+===========================================================================
+//All Roles::
+
+🟢 أولاً: Basic Rules
+🔹 NotNull
+.NotNull()
+
+ المعنى: القيمة لازم متكونش null
+ مسموح تبقى "" (string فاضي)
+-----------------------------------------------------------------------------
+🔹 NotEmpty
+.NotEmpty()
+ المعنى:
+مش null
+مش ""
+مش whitespace
+مش 0 (لو int)
+-----------------------------------------------------------------------------
+🔹 Null
+.Null()
+
+ المعنى: لازم تكون null
+---------------------------------------------------------------------------
+🔹 Empty
+.Empty()
+
+ المعنى: لازم تكون فاضية ("" أو collection فاضي)
+--------------------------------------------------------------------------
+🟢 String & Length Rules
+🔹 Length
+.Length(5, 10)
+ لازم الطول بين 5 و 10
+-----------------------------------------------------------------------
+🔹 MinimumLength
+.MinimumLength(5)
+ الطول ≥ 5
+ MaximumLength
+.MaximumLength(10)
+الطول ≤ 10
+----------------------------------------------------------------------
+🟢 Comparison Rules
+🔹 Equal
+.Equal("admin")
+لازم يساوي القيمة
+أو:
+.Equal(x => x.Password)
+يقارن مع property تاني
+----------------------------------------------------------------------
+🔹 NotEqual
+.NotEqual("admin")
+
+ لازم ميكونش نفس القيمة
+---------------------------------------------------------------------
+🔹 GreaterThan
+.GreaterThan(0)
+
+ أكبر من
+-------------------------------------------------------------------
+🔹 GreaterThanOrEqualTo
+.GreaterThanOrEqualTo(0)
+
+ ≥
+-------------------------------------------------------------------
+🔹 LessThan
+.LessThan(100)
+
+📌 أقل من
+
+🔹 LessThanOrEqualTo
+.LessThanOrEqualTo(100)
+
+📌 ≤
+------------------------------------------------------------------
+🔹 InclusiveBetween
+.InclusiveBetween(1, 10)
+
+ من 1 لـ 10 شامل
+-----------------------------------------------------------------
+🔹 ExclusiveBetween
+.ExclusiveBetween(1, 10)
+
+من 1 لـ 10 بدونهم
+-------------------------------------------------------------------
+===============================
+🟢 Format Rules
+🔹 EmailAddress
+.EmailAddress()
+
+ لازم يبقى Email صحيح
+-------------------------------------------------------------------
+🔹 Matches (Regex)
+.Matches(@"^[0-9]+$")
+
+يتحقق باستخدام Regex
+-----------------------------------------------------------------
+🔹 CreditCard
+.CreditCard()
+
+ يتحقق من رقم كارت
+-------------------------------------------------------------
+🟢 Enum Rules
+🔹 IsInEnum
+.IsInEnum()
+
+📌 القيمة لازم تكون موجودة في enum
+
+🔹 IsEnumName
+.IsEnumName(typeof(MyEnum), false)
+
+📌 يتحقق من اسم enum كنص
+-------------------------------------------------------------
+🟢 Custom Rules 🔥
+🔹 Must
+.Must(x => x > 10)
+
+📌 شرط انت بتكتبه بإيدك
+-------------------------------------------------------------
+🔹 MustAsync
+.MustAsync(async (value, ct) => true)
+
+📌 نفس Must بس async (DB / API)
+-------------------------------------------------------------
+🟢 Conditions
+🔹 When
+.When(x => x.IsActive)
+
+📌 يشتغل لو الشرط true
+-----------------------------------------------------------
+🔹 Unless
+.Unless(x => x.IsAdmin)
+
+📌 عكس When (يشتغل لو false)
+-----------------------------------------------------------
+🟢 Flow Control
+🔹 Cascade
+.Cascade(CascadeMode.Stop)
+
+📌 يوقف عند أول error
+-----------------------------------------------------------
+🔹 DependentRules
+.DependentRules(() => {
+    // rules
+})
+
+📌 يشتغل بس لو اللي قبله نجح
+--------------------------------------------------------
+🟢 Collections
+🔹 RuleForEach
+.RuleForEach(x => x.Items).NotNull()
+
+📌 يطبق rule على كل عنصر في list
+
+🟢 Nested Objects
+🔹 SetValidator
+.SetValidator(new AddressValidator())
+
+📌 يعمل validation لكلاس جوه كلاس
+
+🟢 Transform
+🔹 Transform
+.Transform(x => x.Trim())
+
+📌 يعدل القيمة قبل التحقق
+
+🟢 Messages & Naming
+🔹 WithMessage
+.WithMessage("Error")
+
+📌 رسالة الخطأ
+
+🔹 WithName
+.WithName("User Name")
+
+📌 اسم بديل في الرسالة
+
+🔹 OverridePropertyName
+.OverridePropertyName("username")
+
+📌 يغير اسم الحقل في response
+
+🟢 Advanced 🔥
+🔹 RuleSet
+.RuleSet("Create", () => {
+    RuleFor(x => x.Name).NotEmpty();
+});
+
+📌 تجميع rules حسب سيناريو
+
+🔹 Include
+.Include(new AnotherValidator())
+
+📌 يضيف validator تاني
+
+🔹 Custom
+.Custom((value, context) => {
+    context.AddFailure("Error");
+});
+
+ تحكم كامل في validation
+
+ الخلاصة
+
+أنت عندك 4 أنواع تفكير:
+
+Basic → NotEmpty
+Format → Email / Regex
+Logic → Must / When
+Structure → SetValidator / RuleForEach
+
+
+
+
+

@@ -1,0 +1,1216 @@
+Implementation
+1️⃣ Data Types Used
+
+في قاعدة البيانات استخدمنا أنواع بيانات مختلفة حسب طبيعة كل عمود:
+
+Data Type	الاستخدام
+INT	تخزين الأرقام الصحيحة مثل Id
+IDENTITY(1,1)	توليد رقم تلقائي للـ Primary Key
+VARCHAR(n)	تخزين نصوص بطول محدد
+DECIMAL(p,s)	تخزين أرقام عشرية مثل GPA
+DATETIME	تخزين التاريخ والوقت
+DATE	
+-------------------------------------
+2️⃣ SQL Commands Used
+🔹 DDL (Data Definition Language)
+
+تستخدم لإنشاء وتعديل الجداول.
+
+أمثلة:
+✔ CREATE
+CREATE TABLE Student(
+Id INT IDENTITY(1,1) PRIMARY KEY,
+Name VARCHAR(50),
+GPA DECIMAL(3,2)
+);
+✔ ALTER
+ALTER TABLE Entrollment
+ADD CONSTRAINT FK_Entrollment_Stud_id
+FOREIGN KEY (Stud_Id) REFERENCES Student(Id);
+✔ DROP
+DROP TABLE Student;
+----------------------------------------------------------
+--1-Add new column (alter + add)
+alter  table Employee
+add Age int not null
+
+--2-Modifying an existing column (alter + alter)
+alter table Employee
+alter column Age  int  null
+
+--3-Delete an existing column (alter + drop)
+
+alter table Employee
+drop column Age
+-------------------------------------------------------------
+1️⃣ BETWEEN
+المطلوب:
+
+المرتب بين 10000 و 20000
+
+SELECT *
+FROM Instructor Ins
+WHERE Ins.ins_salary BETWEEN 10000 AND 20000;
+--------------------------------------------------------------
+2️⃣ IN
+المطلوب:
+
+المدرسين اللي في أقسام 10 أو 18
+
+SELECT *
+FROM Instructor Ins
+WHERE Ins.dept_id IN (10, 18);
+--------------------------------------------------------------
+3️⃣ NOT IN
+المطلوب:
+
+المدرسين اللي مش في قسم 10 أو 18
+
+SELECT *
+FROM Instructor Ins
+WHERE Ins.dept_id NOT IN (10, 18);
+-------------------------------------------------------------
+المطلوب	الكود
+يبدأ بـ A	LIKE 'A%'
+ينتهي بـ a	LIKE '%a'
+يحتوي ou	LIKE '%ou%'
+4 حروف فقط	LIKE '____'
+يحتوي %	LIKE '%[%]%'
+يحتوي _	LIKE '%[_]%'
+
+SELECT *
+FROM Student s
+WHERE s.fname LIKE '%[_]%';
+--------------------------------------------------------------
+-- ORDER BY Clause
+
+select *  from Instructor
+-- 15. Order by Salary ASC
+select  i.ins_name,i.ins_salary from Instructor I
+order by i.ins_salary Asc
+--------------------------------------
+-- 16. Order by Lname DESC
+select  i.ins_name,i.ins_salary from Instructor I
+order by i.ins_name desc
+------------------------------------
+-- 17. Order by DeptID then Salary
+	select  i.dept_id, i.ins_name,i.ins_salary  from Instructor I
+	order by dept_id asc , i.ins_salary desc
+------------------------------------------------------------------------
+DML (Data Manipulation Language)
+
+تستخدم لإدخال وتعديل وحذف البيانات.
+
+✔ INSERT
+INSERT INTO Student
+VALUES ('Ahmed Ali', 'ahmed@uni.com', 'CS', '2024-10-01', 3.20);
+✔ UPDATE
+UPDATE Student
+SET GPA = 3.50
+WHERE Id = 1;
+✔ DELETE
+DELETE FROM Student
+WHERE Id = 5;
+تخزين التاريخ فقط
+-------------------------------------------------------
+1️⃣ ما هي Aggregate Functions
+
+Aggregate Functions هي دوال في SQL بتعمل عملية حسابية على مجموعة من القيم وترجع قيمة واحدة فقط.
+
+يعني بدل ما ترجع كل الصفوف، ترجع نتيجة واحدة تلخص البيانات
+
+
+لو عايزين إجمالي الرواتب:
+--SUM--
+SELECT SUM(Salary)
+FROM Employees;
+==============================================
+Aggregate Functions تتجاهل NULL
+يعني لو فى قيمة بNULL بيتجاهلها و يحسب الباقي
+=================================
+3️⃣ استخدامها مع GROUP BY
+
+غالباً تستخدم مع GROUP BY علشان تحسب قيمة لكل مجموعة.
+------------------------------------------------------------------
+مثال جدول:
+
+Name	Department	Salary
+Ali	IT	5000
+Sara	HR	6000
+Omar	IT	4000
+----------------------------------------------------------------
+نحسب مجموع الرواتب لكل قسم:
+
+SELECT Department, SUM(Salary)
+FROM Employees
+GROUP BY Department;
+---------------------------------------------
+SELECT AVG(Salary)
+FROM Employees;
+
+لو الرواتب:
+
+5000
+6000
+4000
+
+المتوسط:
+
+(5000 + 6000 + 4000) ÷ 3 = 5000
+----------------------------------------------
+3️⃣ MAX()
+
+تعطي أكبر قيمة.
+
+مثال:
+
+SELECT MAX(Salary)
+FROM Employees;
+
+النتيجة:
+
+6000
+
+يعني أعلى راتب.
+---------------------------------------------
+4️⃣ MIN()
+
+تعطي أصغر قيمة.
+
+SELECT MIN(Salary)
+FROM Employees;
+
+النتيجة:
+
+4000
+----------------------------------------------
+5️⃣ COUNT()
+
+تحسب عدد الصفوف.
+
+مثال
+SELECT COUNT(*)
+FROM Employees;
+
+يعني عدد الموظفين.
+
+مثال:
+
+Id	Name
+1	Ali
+2	Sara
+3	Omar
+
+النتيجة:
+
+3
+---
+الفرق بين COUNT(*) و COUNT(column)
+COUNT(*)
+
+يعد كل الصفوف.
+
+SELECT COUNT(*)
+FROM Employees;
+COUNT(Salary)
+
+يعد القيم غير NULL فقط.
+
+SELECT COUNT(Salary)
+FROM Employees;
+
+لو في:
+
+Name	Salary
+Ali	5000
+Sara	NULL
+Omar	4000
+
+النتيجة:
+
+2
+-------------------------------------------------
+=================================================
+ما هي Built-in Functions
+
+هي دوال جاهزة في SQL بتستخدمها لتنفيذ عمليات على البيانات مثل:
+
+معالجة القيم الفارغة
+
+تحويل نوع البيانات
+
+دمج النصوص
+
+التعامل مع التاريخ
+-------------------------------------------------------
+1️⃣ ISNULL()
+
+تستخدم لتعويض القيم NULL بقيمة أخرى.
+
+الصيغة
+ISNULL(expression, value)
+
+expression → العمود
+
+value → القيمة البديلة لو العمود NULL
+
+مثال
+SELECT ins_name, ISNULL(ins_bonus, 0) AS Bonus
+FROM Instructor;
+الفكرة
+
+لو عمود ins_bonus فيه NULL هيحط 0 بدلها
+
+مثال جدول Instructor:
+ins_name	ins_bonus
+Ali	           200
+Sara	           NULL
+Omar	           150
+---
+النتيجة:
+ins_name	Bonus
+Ali	         200
+Sara	          0
+Omar	         150
+----------------------------------------------------
+2️⃣ COALESCE()
+تشبه ISNULL لكن تستقبل أكثر من قيمة.
+ترجع أول قيمة ليست NULL.
+الصيغة
+COALESCE(value1, value2, value3, ...)
+المثال
+SELECT ins_name, COALESCE(ins_bonus, ins_salary, 0)
+FROM Instructor;
+الفكرة
+SQL يمشي بالترتيب:
+1️⃣ لو bonus موجود → يرجعه
+2️⃣ لو bonus NULL → يستخدم salary
+3️⃣ لو الاثنين NULL → يرجع 0
+مثال
+ins_name	bonus	salary
+Ali	         500	4000
+Sara	         NULL	3500
+Omar	         NULL	NULL
+-----------------------------
+النتيجة
+ins_name	Result
+  Ali	        500
+ Sara	        3500
+ Omar	          0
+=======================================================
+يعني إيه CAST ؟
+CAST معناها تحويل نوع البيانات (Data Type) لعمود أو قيمة لنوع تاني.
+الصيغة العامة:
+CAST(expression AS datatype)
+expression → القيمة أو العمود
+datatype → نوع البيانات اللي عايزين نحوله له
+مثال بسيط
+لو عندك رقم:
+SELECT CAST(25 AS VARCHAR)
+النتيجة تبقى:
+'25'
+يعني حول الرقم 25 إلى نص
+====================================================
+1️⃣ CONVERT
+تستخدم لتحويل نوع البيانات (Data Type).
+الصيغة:
+CONVERT(data_type(length), expression)
+data_type → النوع اللي عايزين نحوله له
+expression → العمود أو القيمة
+المثال عندك
+SELECT CONVERT(VARCHAR(10), st_age) + ' this is age after convert'
+FROM Student;
+بيعمل إيه؟
+st_age غالبًا نوعه INT
+CONVERT(VARCHAR(10), st_age) يحوله إلى نص
+النتيجة مثلًا:
+st_age
+22 this is age after convert
+لأنك حولت الرقم لنص وبعدين ضفت عليه جملة.
+===================================================
+الأول يعني إيه Join؟
+الـ JOIN بنستخدمه لما يكون عندنا جدولين أو أكتر وعايزين نربطهم ببعض عشان نطلع بيانات مشتركة.
+مثال بسيط:
+جدول Employees
+EmpID	Name	DeptID
+1	Ahmed	10
+2	Sara	20
+3	Ali	30
+4	Mona	NULL
+جدول Departments
+DeptID	DeptName
+10	HR
+20	IT
+40	Sales
+الربط هنا هيكون على:
+Employees.DeptID = Departments.DeptID
+1) INNER JOIN
+ده أشهر نوع.
+فكرته
+بيطلع البيانات المتطابقة بس بين الجدولين.
+يعني:
+لو الموظف له قسم موجود → يظهر
+لو ملوش قسم أو القسم مش موجود → ما يظهرش
+الكود
+------
+SELECT e.Name, d.DeptName
+FROM Employees e
+INNER JOIN Departments d
+ON e.DeptID = d.DeptID;
+-------
+النتيجة
+Name	DeptName
+Ahmed	HR
+Sara	IT
+ليه Ali ما ظهرش؟
+لأن DeptID = 30
+ومفيش قسم 30 في جدول Departments.
+ليه Mona ما ظهرتش؟
+لأن DeptID عندها NULL.
+حفظيها كده:
+INNER JOIN = المشترك بس
+-----------------------------------------------
+الفرق السريع بين CROSS JOIN و INNER JOIN
+النوع	الفكرة
+INNER JOIN	بيربط الجداول بشرط
+CROSS JOIN	بيربط كل حاجة بكل حاجة
+-----------------------------------------
+إمتى نستخدم CROSS JOIN ؟
+بيستخدم لما نحتاج كل التركيبات الممكنة مثل:
+كل الموظفين مع كل المشاريع
+كل الطلاب مع كل الكورسات
+كل المنتجات مع كل الألوان
+-----------
+SELECT *
+FROM Employee
+CROSS JOIN Departments;
+-----------
+بيربط الجدولين كل row ل row
+------------------------------------------------------------------------------------------
+خلينا نفهم LEFT JOIN بطريقة بسيطة وبالعامية 👇
+الفكرة الأساسية
+LEFT JOIN يعني:
+هاتلي كل البيانات من الجدول اللي على الشمال
+ولو فيه بيانات مطابقة في الجدول اللي على اليمين هاتها
+ولو مفيش تطابق → حط NULL
+يعني الجدول الشمال لازم كله يظهر مهما حصل
+مثال بسيط
+عندنا جدولين:
+
+جدول Employees (الموظفين)
+EmpID	Name	DeptID
+1	Ahmed	10
+2	Sara	20
+3	Ali	NULL
+4	Mona	30
+
+جدول Departments (الأقسام)
+DeptID	DeptName
+10	HR
+20	IT
+لاحظ:
+القسم 30 مش موجود في جدول الأقسام.
+-----------------------------------------------
+الاستعلام
+SELECT e.Name, d.DeptName
+FROM Employees e
+LEFT JOIN Departments d
+ON e.DeptID = d.DeptID;
+---------------------------------------------
+النتيجة
+Name	DeptName
+Ahmed	HR
+Sara	IT
+Ali	NULL
+Mona	NULL
+--------------------------------------------------------------------------------------
+2️⃣ RIGHT JOIN
+الفكرة
+يجيب:
+كل البيانات من الجدول اليمين
+ومعاها البيانات المتطابقة من الجدول الشمال
+لو مفيش تطابق → NULL
+الكود
+------------------------------------------------
+SELECT e.Name , d.DeptName
+FROM Employees e
+RIGHT JOIN Departments d
+ON e.DeptID = d.DeptID;
+------------------------------------------------
+النتيجة
+Name	DeptName
+Ahmed	HR
+Sara	IT
+NULL	Sales
+الشرح
+HR → فيه موظف Ahmed
+IT → فيه Sara
+Sales → مفيش موظف تابع ليه → NULL
+✔ قاعدة سهلة:
+RIGHT JOIN = 
+هات كل اللي في الجدول اليمين
+
+------------------------------------------------
+ خلينا نشرح FULL JOIN ببساطة وبالعامية 👇
+فكرة FULL JOIN
+FULL JOIN معناه:
+هات كل الصفوف من الجدول الشمال
+وهات كل الصفوف من الجدول اليمين
+ولو فيه تطابق بينهم يظهر عادي.
+ولو مفيش تطابق:
+البيانات الناقصة تتحط NULL
+يعني:
+كل الجدولين يظهروا بالكامل.
+مثال
+
+عندنا جدولين:
+
+جدول Employees
+EmpID	Name	DeptID
+1	Ahmed	10
+2	Sara	20
+3	Ali	30
+
+جدول Departments
+
+DeptID	DeptName
+10	HR
+20	IT
+40	Finance
+
+لاحظ:
+
+الموظف Ali قسمه 30 مش موجود
+
+القسم Finance مفيش موظف فيه
+
+الاستعلام
+SELECT e.Name, d.DeptName
+FROM Employees e
+FULL JOIN Departments d
+ON e.DeptID = d.DeptID;
+النتيجة
+Name	DeptName
+Ahmed	HR
+Sara	IT
+Ali	NULL
+NULL	Finance
+ليه حصل كده؟
+Ahmed
+قسمه موجود
+✔ ظهر عادي
+Sara
+قسمه موجود
+✔ ظهر عادي
+Ali
+قسمه 30 مش موجود في Departments
+❌ اتحط NULL
+Finance
+قسم موجود لكن مفيش موظف فيه
+❌ اسم الموظف NULL
+-------------------------------------------------------
+أنواع الـ Subquery
+1️⃣ Non-Correlated Subquery
+ده استعلام مستقل.
+يعني:
+بيتنفذ مرة واحدة بس
+النتيجة تتحسب مرة
+بعد كده الـ Query الأساسي يستخدمها
+
+مثال 1
+select * from Student
+where st_age > (select AVG(st_age) from Student )
+
+المعنى:
+هات الطلاب اللي عمرهم أكبر من متوسط الأعمار.
+SQL يعمل كده:
+1️⃣ يحسب المتوسط
+AVG(st_age)
+مثلاً = 21
+2️⃣ يعمل المقارنة
+st_age > 21
+-----------------------------------------------------
+HAVING بيرجع على الـ GROUP اللي اتعملت في GROUP BY.
+يعني هنا بيرجع على:
+كل Department
+ويشوف عدد الموظفين في القسم ده.
+الفرق السريع
+WHERE	HAVING
+قبل GROUP BY	بعد GROUP BY
+على الصفوف	على المجموعات
+بدون aggregate	مع aggregate
+-------------------------------------------------------------------------------
+أول حاجة: يعني إيه Subquery
+الـ Subquery هو?
+استعلام جوّه استعلام.
+يعني بدل ما أجيب قيمة الأول وبعدين أستخدمها في Query تاني،
+ممكن أحط الـ Query الصغير جوّه الـ Query الكبير.
+مثال بسيط:
+select * from Student
+where st_age > (select AVG(st_age) from Student)
+هنا:
+الـ Query اللي جوّه: بيحسب متوسط الأعمار
+الـ Query 
+اللي برّه: يجيب الطلبة اللي عمرهم أكبر من المتوسط
+-----------------------------------------------------------------------------
+--Non-Correlated Subquery--
+يعني الـ Subquery مستقل
+يعني يشتغل لوحده مرة واحدة ومش محتاج بيانات من الـ Query الخارجي.
+المثال 1
+
+select * from Student
+where st_age > (select AVG(st_age) from Student)
+-----------------------------------------------------------------------------
+--------------------------------------------------------------
+select distinct ins.ins_address
+from Instructor ins
+
+distinct: عشان التكرار
+
+where s.st_address in ('Cairo','Giza','Alex')
+
+اعرضلي العناوين دى اللي فى الطالب
+--------------------------------------------------------------
+select * from Student s
+where s.st_address in ('Cairo','Giza','Alex')
+دي أهم جزء.
+IN معناها:
+اختار الصفوف اللي قيمة العمود فيها واحدة من القيم الموجودة في القائمة.
+يعني هنا:
+هات الطلاب اللي عنوانهم:
+Cairo
+Giza
+Alex
+-------------------------------------------------------------------------------------------------------
+--- Display the Student IDs and the total count of department.
+select s.st_id as'Number of Student', (select COUNT(*)from Student)as Total,s.fname from Student s
+-------------------------------------------------------------------------------------------------------
+ده اسمه-------- Correlated Subquery----------
+select * 
+from Student outer_st
+where outer_st.st_age > (
+    select Avg(st_age) 
+    from Student s 
+    where s.dept_id = outer_st.dept_id
+)
+💡 الفكرة العامة
+🧠 خلاصة سريعة
+SQL يمسك صف
+يدخل جوه يحسب متوسط القسم بتاعه
+يقارن
+يقرر يرجعه ولا لا
+يكرر على كل الصفوف
+ where s.dept_id = outer_st.dept_id
+هو هنا بنعمل بقوله احسب متوسط اعمار اللي الطلاب اللي موجودين مع الطالب اللي انا واقف عليه 
+يعني الطالب اللي معايا تبع قسم IT يروح يحسب جميع اعمار الطلاب فى قسم IT
+ده 
+فكره Correlated
+--------------------------------------------------------------------------------------------------
+Clustered Index ببساطة
+لما تقول:
+"أنا مرتب الداتا نفسها"
+ده صح ✅
+لأن الـ Clustered Index فعلاً بيغير ترتيب الداتا جوه الجدول نفسه (على الديسك).
+❗ بس الجزء ده محتاج تصحيح:
+"لو مفيش primary key هو بيرتب الداتا index"
+الأصح 👇
+لو عملت Primary Key → الداتابيز (زي SQL Server) بيعمل Clustered Index تلقائي عليها (لو مفيش واحد موجود بالفعل).
+لكن ❗ مش شرط يكون فيه Primary Key عشان تعمل Clustered Index
+👉 تقدر تعمله على أي عمود انت تختاره.
+💡 الخلاصة بالعامية:
+الـ Clustered Index = ترتيب فعلي للداتا نفسها
+الجدول يقدر يكون فيه واحد بس Clustered Index (لأن الداتا ليها ترتيب واحد)
+لو معملتش Primary Key:
+الداتا مش هتترتب تلقائي
+إلا لو انت عملت Clustered Index بإيدك
+🔥 مثال بسيط:
+لو عندك جدول Employees:
+-------==================------
+CREATE CLUSTERED INDEX idx_emp_salary
+ON Employees(Salary)
+-------==================------
+========================================
+🔹 نستخدم Non-Clustered فين؟
+1️⃣ بحث بالاسم:
+CREATE NONCLUSTERED INDEX idx_name
+ON Employees(Name);
+بتعمل فهرس ترتيب ابجدى 
+======================================
+دي أهم نقطة فعلًا في الـ Composite Index، خليني أبسطهالك خالص:
+🔹 الكود:
+CREATE NONCLUSTERED INDEX idx_test
+ON Employees(DepartmentId, Name);
+🧠 يعني إيه "DepartmentId وبعدين جواه Name"؟
+تخيل الفهرس معمول كده 👇
+DepartmentId = 1
+    Ali   → row 2
+    Amr   → row 5
+DepartmentId = 2
+    Ahmed → row 3
+    Omar  → row 1
+🔥 الترتيب بيتم على مرحلتين:
+1️⃣ الأول:
+👉 يقسم الداتا حسب DepartmentId
+2️⃣ بعد كده:
+👉 جوه كل Department يرتب حسب Name 
+
+EXP:
+Create NonClustered Index index_Work_ESS
+on Works_for(ESSn,Pno)
+بقى عنده ليستة مرتبة كده:
+
+ESSn = 1
+   Pno = 10 → روح للصف كذا
+   Pno = 20 → روح للصف كذا
+
+ESSn = 2
+   Pno = 15 → روح للصف كذا
+بس الكلام ده مش الجدول نفسه ده فهرس بيحصل فى الخلفية
+----------------------------------------------------------------
+Select * From Works_for w
+Where w.ESSn = 112233 And w.Pno=100
+كده و انا بدور علي الموظف 112233 و شغال على رقم المشروع ده100  
+====================================================================
+🔵 أول حاجة: Subquery + DML
+
+يعني إيه؟
+👉 يعني بنستخدم Query جوا Query مع:
+
+Insert
+
+Delete
+
+Update
+
+🟢 1️⃣ INSERT
+الكود:
+insert into Instructor (ins_id,ins_name,ins_salary,dept_id)
+values(
+  2055,
+  'Amr khaled',
+  15000,
+  (select dept_id from Instructor where ins_name='Ahmed Zaki')
+)
+🧠 بيعمل إيه؟
+
+👉 بيضيف Instructor جديد
+👉 بس ياخد القسم بتاع أحمد زكي
+
+💡 بالبلدي:
+
+"هات القسم بتاع أحمد زكي، وحط نفس القسم للموظف الجديد"
+-----------------------------------------------------------------------------------------------------------
+🔴 2️⃣ DELETE
+الكود:
+delete e
+from Enrolls e
+where e.st_id in (
+    select st_id 
+    from Student 
+    where st_address='Giza'
+)
+🧠 بيعمل إيه؟
+
+👉 بيمسح من جدول Enrolls
+👉 كل الطلبة اللي من الجيزة
+
+💡 بالبلدي:
+
+"هات الطلبة اللي من الجيزة، وامسح تسجيلهم في الكورسات"
+---------------------------------------------------------------------------------------------------------------
+🟡 3️⃣ UPDATE
+الكود:
+update e
+set grade= 'c'
+from Enrolls e 
+where e.crs_id = (
+    select crs_id 
+    from Course 
+    where crs_name='Embedded C'
+)
+🧠 بيعمل إيه؟
+
+👉 بيغير Grade لـ 'C'
+👉 لكل اللي واخدين كورس Embedded C
+
+💡 بالبلدي:
+
+"أي حد داخل كورس Embedded C، اديله Grade = C
+-----------------------------------------------------------------------------------------------------------------------
+=================================================================
+🔵 تاني جزء: EXISTS / IN / ANY / ALL:
+
+EXISTS:
+select * from Student s
+where exists (
+    select 1 
+    from Enrolls sc 
+    where sc.st_id = s.st_id
+)
+🎯 معناه:
+هيلف على الجدول كله و يشوف مين موجود و يرجعه و مين مش موجود ميرجعوش
+رجّع الطالب لو عنده كورس واحد على الأقل
+------------------------------------------------------------------------------------------------------------------------
+IN مع Subquery:
+
+select * from Department d
+where d.dept_id in (select distinct sc.dept_id from Instructor sc)
+
+الفكرة:
+هنا بيقولك: هات كل الأقسام اللي موجود فيها مدرسين
+الـ subquery:
+select distinct dept_id from Instructor
+دي بترجع IDs الأقسام اللي فيها Instructors
+يبقى:
+👉 IN = "هل القيمة دي موجودة في الليست دي ولا لأ؟"
+--------------------------------------------------------------------------------------------------------------------------
+تاني حاجة: ANY
+
+select * from Student s 
+where s.st_age > any (select st_age from Student where st_address= 'cairo')
+
+يعني ايه ANY؟
+
+👉 ANY = "لو الشرط اتحقق مع واحد بس من القيم"
+
+مثال:
+
+لو الأعمار في القاهرة:
+
+10, 15, 20
+
+والطالب عمره 16
+نقارن:
+16 > 10 ✅
+16 > 15 ✅
+16 > 20 ❌
+
+👉 طالما فيه واحدة صح → الشرط يتحقق
+
+✔️ الطالب ده هيتجاب
+----------------------------------------------------------------------------------------------------------------------------
+select * from Student s 
+where s.st_age > All (select st_age from Student where st_address= 'cairo')Step 1: نشوف Subquery
+select st_age from Student where st_address = 'cairo'
+
+📌 النتيجة:
+
+18, 22, 20
+🔍 Step 2: نطبق ALL
+st_age > ALL (18, 22, 20)
+
+👉 يعني:
+لازم يكون الطالب أكبر من 18 و 22 و 20
+
+💡 يعني ببساطة:
+
+st_age > 22
+🔍 Step 3: نفلتر الجدول
+نعدي على كل طالب:
+Ahmed (18)
+18 > 22 ❌ → مرفوض
+Ali (22)
+22 > 22 ❌ → مرفوض (لازم أكبر مش يساوي)
+Mona (20)
+20 > 22 ❌ → مرفوض
+Sara (19)
+19 > 22 ❌ → مرفوض
+Omar (25)
+25 > 22 ✅ → ✔️ يتجاب
+Nada (21)
+21 > 22 ❌ → مرفوض
+
+الخلاصة 🧾تبسيط جامد 💡
+
+تخيل:
+
+عندك طالب
+وواقف قدام لجنة فيها 3 طلاب من القاهرة
+لو ANY
+
+👉 يكفي يعدي من واحد بس 
+
+لو ALL
+
+👉 لازم يعدي من التلاتة كلهم 
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+==================================================================================
+💡 يعني إيه Normalization?
+
+ببساطة:
+هي طريقة بنظبط بيها الداتا في الداتابيز عشان:
+نقلل التكرار
+نمنع الأخطاء
+نخلي الداتا منظمة
+📌 يعني بدل ما تبقى الدنيا عك، بنرتبها صح
+-------------------------------------------------------
+🔥 المشاكل اللي بتحصل (Anomalies)
+1. ❌ Insertion Problem
+
+مش عارف تضيف مدرس جديد غير لما تضيف طالب
+
+2. ❌ Delete Problem
+
+لو مسحت طالب ممكن تمسح مادة بالكامل 
+
+3. ❌ Update Problem
+
+لو غيرت حاجة لازم تغيرها في كذا صف → وممكن تغلط
+-----------------------------------------------------
+🥇 1NF (First Normal Form)
+الهدف:
+
+نخلي كل خانة فيها قيمة واحدة بس
+
+❌ غلط:
+Name	Subjects
+Ahmed	Math, SWE
+مينفعش فى column يكون فيه كذا داتا اول خطوه اخلي كل واحده لوحدها
+✅ صح:
+Name	Subject
+Ahmed	Math
+Ahmed	SWE
+--------------------------------------------------------------------------------
+SID | SName   | Bdate     | City     | PostCode | Subject | Grade | Teacher
+---------------------------------------------------------------------------
+1   | Ahmed   | 1/1/1980  | Cairo    | 1010     | DBA     | A     | Hany
+1   | Ahmed   | 1/1/1980  | Cairo    | 1010     | Math    | B     | Eman
+1   | Ahmed   | 1/1/1980  | Cairo    | 1010     | SWE     | B     | Heba
+2   | Ali     | 1/1/1983  | Alex     | 1111     | SWE     | B     | Heba
+2   | Ali     | 1/1/1983  | Alex     | 1111     | Math    | B     | Eman
+3   | Mohamed | 1/1/1990  | Mansoura | 1210     | DB      | C     | Mona
+
+كده احنا عندنا تكرار انا مش عايز كده Remove Multi Value Attributes
+هنقسم الجدول الي اتنين فى اول خطوة يعني نشوف بيانات مين معتمده على ID 
+و بيانات ايه اللي معتمده على Subject
+و نقسم الجدول الي اتنين
+
+Student Info:
+SID | SName   | BDate     | City     | PostCode
+------------------------------------------------
+1   | Ahmed   | 1/1/1980  | Cairo    | 1010
+2   | Ali     | 1/1/1983  | Alex     | 1111
+3   | Mohamed | 1/1/1990  | Mansoura | 1210
+كده احنا قللنا التكرار فى الجدول
+📌 Student_Subject
+SID | Subject | Grade | Teacher
+--------------------------------
+1   | DBA     | A     | Hany
+1   | Math    | B     | Eman
+1   | SWE     | B     | Heba
+2   | SWE     | B     | Heba
+2   | Math    | B     | Eman
+3   | DB      | C     | Mona
+
+----------------------------------------------------------------------------------
+
+-- 1 SCALER FUNCTIONS (single value)
+
+Select
+OD.Quantity,
+OD.UnitPrice,
+OD.Discount,
+dbo.CalculatePrice(OD.Quantity, OD.UnitPrice, OD.Discount) AS SUBTOTAL
+From dbo.[Order Details] OD where OrderId = 10250;
+
+GO
+
+CREATE OR ALTER FUNCTION dbo.CalculatePrice
+(
+    @quantity INT, 
+    @Price MONEY,
+    @discount REAL
+)
+RETURNS MONEY
+WITH SCHEMABINDING
+AS
+BEGIN
+    DECLARE @SubTotal MONEY;
+
+    SELECT @SubTotal = CONVERT(MONEY, 
+        (1 - @discount) * (@quantity * @Price), 2);
+
+    RETURN @SubTotal;
+END;
+=================================================================================
+🔵 النوع التاني: Table-Valued Function (TVF)
+💡 يعني ايه؟
+
+دي Function بترجع جدول كامل (Result Set)
+مش قيمة واحدة زي الـ Scalar
+
+--Table-Valued Function (TVF):
+
+GO
+Create or Alter Function dbo.CalculatePricedes(@orderid int)
+RETURNs Table
+As
+Return(
+Select
+OD.Quantity,
+OD.UnitPrice,
+OD.Discount,
+dbo.CalculatePrice(OD.Quantity, OD.UnitPrice, OD.Discount) AS SUBTOTAL
+From dbo.[Order Details] OD where OrderId = @orderid
+);
+Select * from dbo.CalculatePricedes(10250)
+=================================================================
+-- Numeric
+SELECT ABS(-100);
+
+-- Date
+SELECT GETDATE();
+SELECT ISDATE('2000-10-20');
+
+-- String
+SELECT LEN('this is some text');
+SELECT UPPER('issam');
+
+-- Conversion
+SELECT CONVERT(MONEY, '100');
+-----------------------------------------------
+🧠 الخلاصة
+
+إنت هنا استخدمت 4 أنواع من Built-in Functions:
+
+🔢 Numeric → حسابات
+📅 Date → تواريخ
+🔤 String → نصوص
+🔄 Conversion → تحويل بيانات
+======================================================================
+Ranking Functions 
+----1️⃣ ROW_NUMBER()
+Select  
+c.CustomerName,
+Row_Number() OVER(ORDER BY CustomerName DESC) AS ROWNUMBER
+From Customers c
+DESC
+عدد تنازلي من الكبير للصغير
+🔹 أولًا: ROW_NUMBER()
+دي وظيفة بتدي رقم ترتيب لكل صف حسب ترتيب معين انت بتحدده (ORDER BY)
+يعني حتى لو في صفين نفس القيمة → كل واحد ياخد رقم مختلف
+📌 النتيجة:
+Ali    10000   1
+Omar   9000    2
+Ahmed  9000    3   -- رغم نفس المرتب خد رقم مختلف
+-----
+✅ 2. ROW_NUMBER()
+ده مش متخزن في الجدول
+بيتحسب وقت تنفيذ الـ Query بس
+ممكن يتغير حسب:
+ORDER BY
+الفلترة
+كل مرة تعمل Query ممكن يطلع ترتيب مختلف
+=======================================
+1️⃣ Pagination (تقسيم الداتا صفحات)
+
+لو عندك 1000 عميل وعايز تعرضهم 10 بس في كل صفحة
+
+SELECT *
+FROM (
+    SELECT 
+        CustomerName,
+        ROW_NUMBER() OVER (ORDER BY CustomerName) AS RowNum
+    FROM Customers
+) t
+WHERE RowNum BETWEEN 1 AND 10;
+
+👉 كده جبت أول 10 بس
+(تغير الأرقام = صفحة تانية)
+=======================================
+تجيب Top N (أفضل/أول عدد معين)
+
+مثلاً أول 3 عملاء:
+
+SELECT *
+FROM (
+    SELECT 
+        CustomerName,
+        ROW_NUMBER() OVER (ORDER BY CustomerName DESC) AS RowNum
+    FROM Customers
+) t
+WHERE RowNum <= 3;
+========================================
+--PARTITION--
+
+SELECT 
+    CustomerID,
+    CustomerName,
+    ROW_NUMBER() OVER (PARTITION BY CustomerName ORDER BY CustomerID) AS rn
+FROM Customers;
+
+
+🟨 الشكل بعد الترقيم (قبل الحذف):
+CustomerID	CustomerName	              rn
+1	                 Ahmed	              1
+2	                 Ahmed	              2
+3	                  Ali	              1
+4	                  Ali	              2
+5	                  Ali	              3
+6	                 Omar	              1
+===================================
+🔥 يعني إيه DENSE_RANK() ؟
+
+دي function بتدي ترتيب (Ranking) للبيانات من غير ما تسيب فجوات في الأرقام.
+
+✅ مثال عملي
+
+لو عندك المرتبات دي:
+
+Name	Salary
+Mona	20000
+Omar	15000
+Sara	15000
+Ali	10000
+
+
+وشغلت:
+
+SELECT 
+    Name,
+    Salary,
+    DENSE_RANK() OVER (ORDER BY Salary DESC) AS RankNum
+FROM Employees;
+
+🎯 النتيجة:
+Name	Salary	RankNum
+Mona	20000	1
+Omar	15000	2
+Sara	15000	2
+Ali	10000	3
+===================================================
+--2️⃣ RANK()--
+دي بتدي ترتيب، لكن لو في قيم متساوية → بتديهم نفس الرقم
+بس بعدها بيحصل skip في الأرقام
+
+📌 مثال:
+
+SELECT 
+    Name,
+    Salary,
+    RANK() OVER (ORDER BY Salary DESC) AS RankNum
+FROM Employees;
+
+💡 النتيجة:
+
+Ali     10000   1
+Omar     9000   2
+Ali      9000   2
+Ahmed    8000   4
+====================================================
+4️⃣ NTILE(n)
+
+دي بتقسم الداتا إلى n مجموعات متساوية
+
+📌 مثال:
+
+SELECT 
+    Name,
+    Salary,
+    NTILE(2) OVER (ORDER BY Salary DESC) AS GroupNum
+FROM Employees;
+
+💡 النتيجة:
+
+Ali     10000   1
+Omar     9000   1
+Ali      9000   2
+Ahmed    8000   2
+
+✔ هنا قسمناهم مجموعتين
+===================================================
+🔥 مقارنة سريعة
+الحالة	النتيجة
+CASCADE	يمسح كله ❌
+SET NULL	يفصل العلاقة بس ✅
+NO ACTION	يمنع الحذف ❌
+========================
+🧠 الخلاصة
+👉 ON DELETE SET NULL =
+"امسح الأب… وخلي الابن من غير علاقة"
+
+🧠 الخلاصة
+
+👉 ON DELETE CASCADE
+"امسح كله"
+
+🧠 النوع التالت: NO ACTION (أو RESTRICT)
+🎯 معناه:
+👉 امسح الأب؟ لأ ❌ مش هينفع لو في أبناء مرتبطين
+
+💡 يعني إيه الكلام ده؟
+
+لو عندك:
+Customer
+Orders مرتبطة بيه
+وحاولت تمسح Customer 👇
+DELETE FROM Customers WHERE CustomerID = 1;
+🚨 هيطلعلك Error:
+👉 "في بيانات مرتبطة بيه… مش هينفع تمسحه"
+====================================
+🧠 أول جزء: إنشاء الـ Stored Procedur---
+
+Create PROCEDURE GetCustomerId 
+@CustomerId nvarchar(20)
+As
+Begin
+Select * From Customers where CustomerID = @CustomerId;
+end
+
+--EXEC GetCustomerId @CustomerId = 'ALFKI';
+دى مسؤوله عن الرن
+
+🔍 بيعمل ايه؟
+Create PROCEDURE GetCustomerId
+➜ هنا انت بتقول للداتابيز: "اعملّي فانكشن اسمها GetCustomerId"
+@CustomerId nvarchar(20)
+➜ ده باراميتر (مدخل) بتبعتله قيمة
+
+يعني هتقوله: هاتلي العميل اللي ID بتاعه كذا
+Begin ... End
+
+➜ ده جسم الـ procedure (الكود اللي هيتنفذ)
+Select * From Customers where CustomerID = @CustomerId;
+➜ هنا بقى الفكرة كلها 👇
+بيجيبلك العميل اللي الـ ID 
+بتاعه بيساوي القيمة اللي انت بعتهاله
+
+
+⚔️ الفرق بينهم بشكل بسيط:
+
+🧠 نفهمها بمثال بسيط:
+🎯 Function
+
+زي آلة حاسبة
+👉 تدخل رقم → ترجع نتيجة
+
+🎯 Stored Procedure
+
+زي موظف
+👉 تقوله يعمل شغل (يجيب بيانات / يعدل / يحذف)
+
+💡 امتى تستخدم كل واحدة؟
+استخدم Function لما:
+عايز قيمة ترجعها
+تستخدمها جوه SELECT
+حسابات (زي خصم – ضريبة)
+
+استخدم Stored Procedure لما:
+عايز تعمل عمليات كبيرة
+تعدل في الداتا
+تعمل logic معقد
+=============================================================
+==View==
+Create or Alter View GetEmployee
+As
+Select
+p.Name,
+o.UnitPrice,
+o.Quantity
+From [Order Details] o
+join Products p  on  o.ProductID= p.ProductID
+where OrderID = 10250;
+Go
+
+Select * From GetEmployee;
+============================================================
