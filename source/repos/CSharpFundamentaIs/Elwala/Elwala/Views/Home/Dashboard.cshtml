@@ -1,7 +1,10 @@
 @model IEnumerable<Elwala.Models.AffiliateRequest>
 
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Affiliates Dashboard";
+    var currentSort = ViewBag.SortBy as string ?? "date_desc";
+    var selectedPartnerType = ViewBag.PartnerType as Elwala.Models.PartnerType?;
+    var selectedStatus = ViewBag.Status as Elwala.Models.AffiliateStatus?;
 }
 
 <style>
@@ -16,45 +19,147 @@
         border: 1px solid #e5e7eb;
         padding: 2rem;
     }
+    .kpi-card {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 1.25rem;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    }
     .table th {
         background-color: #f3f4f6;
         color: #374151;
         font-weight: 600;
         text-transform: uppercase;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
+        letter-spacing: 0.5px;
     }
     .table td {
         vertical-align: middle;
         color: #4b5563;
     }
+    .filter-panel {
+        background-color: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 1.25rem;
+    }
 </style>
 
-<div class="container mt-5">
-    <div class="dashboard-card">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold m-0" style="color: #1a2b3c;"><i class="bi bi-speedometer2 text-warning me-2"></i>Affiliates Dashboard</h2>
-            <a asp-action="Affiliate" class="btn btn-primary" style="background: linear-gradient(90deg, #d4af37, #b5952f); border: none; color: #1a2b3c; font-weight: bold;">
-                <i class="bi bi-plus-lg"></i> New Affiliate
-            </a>
+<div class="container mt-4 mb-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold m-0" style="color: #1a2b3c;">
+                <i class="bi bi-speedometer2 text-warning me-2"></i>Affiliates Dashboard
+            </h2>
+            <p class="text-muted small m-0 mt-1">Manage affiliate partners, conversions, and view detailed metrics.</p>
         </div>
+        <a asp-action="Affiliate" class="btn btn-primary shadow-sm" style="background: linear-gradient(90deg, #d4af37, #b5952f); border: none; color: #1a2b3c; font-weight: bold;">
+            <i class="bi bi-plus-lg me-1"></i> New Affiliate
+        </a>
+    </div>
 
-        <form method="get" asp-action="Dashboard" class="row g-3 mb-4 align-items-end p-3 bg-light rounded border">
-            <div class="col-md-4">
-                <label for="fromDate" class="form-label fw-bold">From Date</label>
-                <input type="date" id="fromDate" name="fromDate" class="form-control" value="@ViewBag.FromDate" />
+    <!-- Summary KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="kpi-card border-start border-4 border-primary">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-bold text-uppercase">Total Affiliates (إجمالي المسوقين)</div>
+                        <div class="fs-2 fw-bold text-dark mt-1">@(ViewBag.TotalAffiliates ?? 0)</div>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary">
+                        <i class="bi bi-people fs-3"></i>
+                    </div>
+                </div>
             </div>
-            <div class="col-md-4">
-                <label for="toDate" class="form-label fw-bold">To Date</label>
-                <input type="date" id="toDate" name="toDate" class="form-control" value="@ViewBag.ToDate" />
+        </div>
+        <div class="col-md-6">
+            <div class="kpi-card border-start border-4 border-success">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-bold text-uppercase">Count Success (عدد الناجح)</div>
+                        <div class="fs-2 fw-bold text-success mt-1">@(ViewBag.TotalSuccessCount ?? 0)</div>
+                    </div>
+                    <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success">
+                        <i class="bi bi-check-circle-fill fs-3"></i>
+                    </div>
+                </div>
             </div>
-            <div class="col-md-4">
-                <button type="submit" class="btn btn-dark px-4 me-2"><i class="bi bi-funnel"></i> Filter</button>
-                <a asp-action="Dashboard" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+
+    <!-- Main Content Card -->
+    <div class="dashboard-card">
+        <!-- Filter & Sort Form -->
+        <form method="get" asp-action="Dashboard" class="filter-panel mb-4">
+            <div class="row g-3">
+                <!-- Search Box -->
+                <div class="col-md-3">
+                    <label for="search" class="form-label fw-bold small text-secondary">Search (Name / Phone / Slug)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" id="search" name="search" class="form-control" placeholder="Search..." value="@ViewBag.Search" />
+                    </div>
+                </div>
+
+                <!-- Partner Type Filter -->
+                <div class="col-md-2">
+                    <label for="partnerType" class="form-label fw-bold small text-secondary">Partner Type</label>
+                    <select id="partnerType" name="partnerType" class="form-select">
+                        <option value="">All Types</option>
+                        @foreach (var type in Enum.GetValues(typeof(Elwala.Models.PartnerType)).Cast<Elwala.Models.PartnerType>())
+                        {
+                            <option value="@type" selected="@(selectedPartnerType == type)">@type</option>
+                        }
+                    </select>
+                </div>
+
+
+
+                <!-- Sort By -->
+                <div class="col-md-2">
+                    <label for="sortBy" class="form-label fw-bold small text-secondary">Sort By</label>
+                    <select id="sortBy" name="sortBy" class="form-select">
+                        <option value="date_desc" selected="@(currentSort == "date_desc")">Newest First</option>
+                        <option value="date_asc" selected="@(currentSort == "date_asc")">Oldest First</option>
+                        <option value="count_desc" selected="@(currentSort == "count_desc")">Highest Success</option>
+                        <option value="count_asc" selected="@(currentSort == "count_asc")">Lowest Success</option>
+                        <option value="name_asc" selected="@(currentSort == "name_asc")">Name (A - Z)</option>
+                        <option value="name_desc" selected="@(currentSort == "name_desc")">Name (Z - A)</option>
+                    </select>
+                </div>
+
+                <!-- Date Range -->
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-secondary">Date Range</label>
+                    <div class="input-group">
+                        <input type="date" name="fromDate" class="form-control" value="@ViewBag.FromDate" title="From Date" />
+                        <input type="date" name="toDate" class="form-control" value="@ViewBag.ToDate" title="To Date" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-end align-items-center mt-3 pt-2 border-top">
+                <button type="submit" class="btn btn-dark px-4 me-2">
+                    <i class="bi bi-funnel-fill me-1"></i> Apply Filter & Sort
+                </button>
+                <a asp-action="Dashboard" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Clear
+                </a>
             </div>
         </form>
 
+        <!-- Affiliates Table -->
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
                         <th>Date</th>
@@ -63,7 +168,8 @@
                         <th>Slug</th>
                         <th>Type</th>
                         <th>Lang</th>
-                        <th>Hits/Payments</th>
+                        <th class="text-center">Visit Count</th>
+                        <th class="text-center">Success Count</th>
                         <th class="text-center">Actions</th>
                     </tr>
                 </thead>
@@ -72,18 +178,42 @@
                     {
                         foreach (var item in Model)
                         {
+                            var approvedCount = item.Payments?.Count(p => p.Status == Elwala.Models.AffiliateStatus.Approved) ?? 0;
+                            var successCount = Math.Max(item.Count, approvedCount);
+                            var pendingCount = item.Payments?.Count(p => p.Status == Elwala.Models.AffiliateStatus.Pending) ?? 0;
+
                             <tr>
                                 <td class="text-muted small">@item.CreatedAt.ToString("yyyy-MMM-dd")</td>
-                                <td class="fw-bold">@item.FullName</td>
+                                <td class="fw-bold text-dark">@item.FullName</td>
                                 <td>@item.PhoneNumber</td>
                                 <td><span class="badge bg-light text-dark border">@item.Slug</span></td>
                                 <td><span class="badge bg-primary bg-opacity-10 text-primary border border-primary">@item.Type</span></td>
                                 <td><span class="badge bg-secondary">@item.LanguageCode</span></td>
-                                <td class="text-center fw-bold fs-5 text-success">@item.Count</td>
+
+                                <!-- Visit Count Badge -->
                                 <td class="text-center">
-                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-                                        <i class="bi bi-pencil-square"></i> Edit
-                                    </a>
+                                    <span class="badge bg-info text-dark px-3 py-2 fs-6">
+                                        <i class="bi bi-eye me-1"></i>@item.VisitCount
+                                    </span>
+                                </td>
+
+                                <!-- Success Count Badge -->
+                                <td class="text-center">
+                                    <span class="badge bg-success px-3 py-2 fs-6">
+                                        <i class="bi bi-check-circle me-1"></i>@successCount
+                                    </span>
+                                </td>
+
+                                <!-- Actions: View & Edit -->
+                                <td class="text-center">
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info rounded-pill px-3 me-1">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                            <i class="bi bi-pencil-square"></i> Edit
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         }
@@ -91,9 +221,9 @@
                     else
                     {
                         <tr>
-                            <td colspan="8" class="text-center py-4 text-muted">
-                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                                No affiliates found.
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                                No affiliates match the selected criteria.
                             </td>
                         </tr>
                     }
@@ -101,26 +231,50 @@
             </table>
         </div>
 
+        <!-- Pagination -->
         @if (ViewBag.TotalPages > 1)
         {
             <nav aria-label="Page navigation" class="mt-4">
                 <ul class="pagination justify-content-center">
                     <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
-                        <a class="page-link" asp-action="Dashboard" asp-route-page="@(ViewBag.CurrentPage - 1)" asp-route-fromDate="@ViewBag.FromDate" asp-route-toDate="@ViewBag.ToDate">Previous</a>
+                        <a class="page-link" asp-action="Dashboard"
+                           asp-route-page="@(ViewBag.CurrentPage - 1)"
+                           asp-route-search="@ViewBag.Search"
+                           asp-route-partnerType="@ViewBag.PartnerType"
+                           asp-route-status="@ViewBag.Status"
+                           asp-route-sortBy="@ViewBag.SortBy"
+                           asp-route-fromDate="@ViewBag.FromDate"
+                           asp-route-toDate="@ViewBag.ToDate">Previous</a>
                     </li>
-                    
+
                     @for (int i = 1; i <= ViewBag.TotalPages; i++)
                     {
                         <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
-                            <a class="page-link" asp-action="Dashboard" asp-route-page="@i" asp-route-fromDate="@ViewBag.FromDate" asp-route-toDate="@ViewBag.ToDate">@i</a>
+                            <a class="page-link" asp-action="Dashboard"
+                               asp-route-page="@i"
+                               asp-route-search="@ViewBag.Search"
+                               asp-route-partnerType="@ViewBag.PartnerType"
+                               asp-route-status="@ViewBag.Status"
+                               asp-route-sortBy="@ViewBag.SortBy"
+                               asp-route-fromDate="@ViewBag.FromDate"
+                               asp-route-toDate="@ViewBag.ToDate">@i</a>
                         </li>
                     }
 
                     <li class="page-item @(ViewBag.CurrentPage >= ViewBag.TotalPages ? "disabled" : "")">
-                        <a class="page-link" asp-action="Dashboard" asp-route-page="@(ViewBag.CurrentPage + 1)" asp-route-fromDate="@ViewBag.FromDate" asp-route-toDate="@ViewBag.ToDate">Next</a>
+                        <a class="page-link" asp-action="Dashboard"
+                           asp-route-page="@(ViewBag.CurrentPage + 1)"
+                           asp-route-search="@ViewBag.Search"
+                           asp-route-partnerType="@ViewBag.PartnerType"
+                           asp-route-status="@ViewBag.Status"
+                           asp-route-sortBy="@ViewBag.SortBy"
+                           asp-route-fromDate="@ViewBag.FromDate"
+                           asp-route-toDate="@ViewBag.ToDate">Next</a>
                     </li>
                 </ul>
             </nav>
         }
     </div>
 </div>
+
+

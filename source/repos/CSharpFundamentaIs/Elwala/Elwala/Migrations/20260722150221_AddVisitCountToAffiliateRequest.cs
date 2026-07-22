@@ -1,29 +1,28 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace Elwala.Migrations
 {
     /// <inheritdoc />
-    public partial class EnsureSchema : Migration
+    public partial class AddVisitCountToAffiliateRequest : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<DateTime>(
-                name: "CreatedAt",
+            migrationBuilder.AddColumn<int>(
+                name: "VisitCount",
                 table: "AffiliateRequests",
-                type: "datetime2",
+                type: "int",
                 nullable: false,
-                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
+                defaultValue: 0);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
-                name: "CreatedAt",
+                name: "VisitCount",
                 table: "AffiliateRequests");
         }
     }

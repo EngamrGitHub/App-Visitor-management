@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Elwala.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260720095316_EnsureSchema")]
-    partial class EnsureSchema
+    [Migration("20260721095358_AddSortAndDates")]
+    partial class AddSortAndDates
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,36 @@ namespace Elwala.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("Elwala.Models.AffiliatePayment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AffiliateRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AffiliateRequestId");
+
+                    b.ToTable("AffiliatePayments");
+                });
 
             modelBuilder.Entity("Elwala.Models.AffiliateRequest", b =>
                 {
@@ -58,12 +88,31 @@ namespace Elwala.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("Sort")
+                        .HasColumnType("int");
+
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.ToTable("AffiliateRequests");
+                });
+
+            modelBuilder.Entity("Elwala.Models.AffiliatePayment", b =>
+                {
+                    b.HasOne("Elwala.Models.AffiliateRequest", "AffiliateRequest")
+                        .WithMany("Payments")
+                        .HasForeignKey("AffiliateRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AffiliateRequest");
+                });
+
+            modelBuilder.Entity("Elwala.Models.AffiliateRequest", b =>
+                {
+                    b.Navigation("Payments");
                 });
 #pragma warning restore 612, 618
         }

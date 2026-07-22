@@ -24,7 +24,8 @@ namespace Elwala.Models
         [Display(Name = "Partner Type")]
         public PartnerType? Type { get; set; }
 
-        public int Count { get; set; } = 0; // Number of payments/actions
+        [System.Text.Json.Serialization.JsonIgnore]
+        public ICollection<AffiliatePayment> Payments { get; set; } = new List<AffiliatePayment>();
 
         [Display(Name = "Language")]
         public string LanguageCode { get; set; } = "ar"; // Default Arabic
@@ -38,6 +39,11 @@ namespace Elwala.Models
         // Used by the UI to bind key-value pairs
         [System.ComponentModel.DataAnnotations.Schema.NotMapped]
         public Dictionary<string, string> PlatformUrls { get; set; } = new Dictionary<string, string>();
+
+        public int Count { get; set; } = 0;
+
+        [Display(Name = "Visit Count")]
+        public int VisitCount { get; set; } = 0;
     }
 
     public enum PartnerType
@@ -48,5 +54,12 @@ namespace Elwala.Models
         Marketer,
         Agency,
         Other
+    }
+
+    public enum AffiliateStatus
+    {
+        Pending,
+        Approved,
+        Rejected
     }
 }

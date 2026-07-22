@@ -13,7 +13,7 @@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm glass-nav box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    <img src="~/images/logo.png" alt="El-Lwaa Law Firm" style="height: 45px; width: auto;" />
+                    <img src="/images/logo.png" alt="El-Lwaa Law Firm" style="height: 45px; width: auto;" />
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,11 @@
                             <li class="nav-item">
                                 <a class="nav-link text-warning fw-bold" asp-area="" asp-controller="Home" asp-action="Dashboard">
                                     <i class="bi bi-speedometer2"></i> Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-success fw-bold" asp-area="" asp-controller="Home" asp-action="PaymentsDashboard">
+                                    <i class="bi bi-wallet2"></i> Payments
                                 </a>
                             </li>
                         }

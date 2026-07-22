@@ -22,6 +22,30 @@ namespace Elwala.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Elwala.Models.AffiliatePayment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AffiliateRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AffiliateRequestId");
+
+                    b.ToTable("AffiliatePayments");
+                });
+
             modelBuilder.Entity("Elwala.Models.AffiliateRequest", b =>
                 {
                     b.Property<int>("Id")
@@ -58,9 +82,28 @@ namespace Elwala.Migrations
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
+                    b.Property<int>("VisitCount")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.ToTable("AffiliateRequests");
+                });
+
+            modelBuilder.Entity("Elwala.Models.AffiliatePayment", b =>
+                {
+                    b.HasOne("Elwala.Models.AffiliateRequest", "AffiliateRequest")
+                        .WithMany("Payments")
+                        .HasForeignKey("AffiliateRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AffiliateRequest");
+                });
+
+            modelBuilder.Entity("Elwala.Models.AffiliateRequest", b =>
+                {
+                    b.Navigation("Payments");
                 });
 #pragma warning restore 612, 618
         }
